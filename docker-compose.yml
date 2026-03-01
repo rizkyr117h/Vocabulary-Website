@@ -1,0 +1,27 @@
+version: '3.9'
+
+services:
+  lexicon:
+    build: .
+    container_name: lexicon_app
+    restart: unless-stopped
+    ports:
+      - "4501:3000"
+    volumes:
+      # Persist SQLite database outside the container
+      - lexicon_data:/app/data
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - JWT_SECRET=lexicon_super_secret_ganti_ini_sebelum_deploy
+      - DB_PATH=/app/data/lexicon.db
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  lexicon_data:
+    driver: local
