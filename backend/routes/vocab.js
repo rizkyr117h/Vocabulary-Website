@@ -56,27 +56,32 @@ router.get('/stats', (req, res) => {
 
 // ── CREATE ────────────────────────────────────────────────
 router.post('/', (req, res) => {
-  const { word, translation, lang_from, lang_to, deck_id, example, tags } = req.body;
-  if (!word || !translation) return res.status(400).json({ error: 'Word dan translation wajib diisi' });
+  try {
+    const { word, translation, lang_from, lang_to, deck_id, example, tags } = req.body;
+    if (!word || !translation) return res.status(400).json({ error: 'Word dan translation wajib diisi' });
 
-  const stmt = db.prepare(`
-    INSERT INTO vocab (user_id, deck_id, word, translation, lang_from, lang_to, example, tags)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-  const result = stmt.run(
-    req.user.id,
-    deck_id || null,
-    word.trim(),
-    translation.trim(),
-    lang_from || 'en-US',
-    lang_to   || 'id-ID',
-    example   || null,
-    JSON.stringify(Array.isArray(tags) ? tags : [])
-  );
+    const stmt = db.prepare(`
+      INSERT INTO vocab (user_id, deck_id, word, translation, lang_from, lang_to, example, tags)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    const result = stmt.run(
+      req.user.id,
+      deck_id || null,
+      word.trim(),
+      translation.trim(),
+      lang_from || 'en-US',
+      lang_to   || 'id-ID',
+      example   || null,
+      JSON.stringify(Array.isArray(tags) ? tags : [])
+    );
 
-  const created = db.prepare('SELECT v.*, d.name as deck_name, d.color as deck_color FROM vocab v LEFT JOIN decks d ON v.deck_id = d.id WHERE v.id = ?').get(result.lastInsertRowid);
-  try { created.tags = JSON.parse(created.tags || '[]'); } catch { created.tags = []; }
-  res.status(201).json(created);
+    const created = db.prepare('SELECT v.*, d.name as deck_name, d.color as deck_color FROM vocab v LEFT JOIN decks d ON v.deck_id = d.id WHERE v.id = ?').get(result.lastInsertRowid);
+    try { created.tags = JSON.parse(created.tags || '[]'); } catch { created.tags = []; }
+    res.status(201).json(created);
+  } catch(err) {
+    console.error('POST /vocab error:', err);
+    res.status(500).json({ error: err.message || 'Gagal menyimpan vocabulary' });
+  }
 });
 
 // ── UPDATE ────────────────────────────────────────────────

@@ -189,7 +189,51 @@
   .srs-info{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:13px 16px;margin-bottom:16px;font-size:12px;color:var(--text-muted);line-height:1.8;}
   .srs-info strong{color:var(--accent);}
 
-  @media(max-width:640px){
+  /* ── ALL WORDS TABLE ── */
+  .aw-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+  .aw-toolbar input{flex:1;min-width:160px;font-size:12px;padding:9px 12px;}
+  .aw-count{font-size:12px;color:var(--text-muted);white-space:nowrap;}
+  .aw-actions{display:flex;gap:8px;margin-left:auto;align-items:center;}
+  .selected-count{font-size:12px;color:var(--accent2);white-space:nowrap;}
+  .btn-delete-sel{background:rgba(248,120,120,.15);color:var(--danger);border:1px solid rgba(248,120,120,.4);padding:8px 16px;border-radius:8px;font-family:inherit;font-size:12px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+  .btn-delete-sel:hover{background:rgba(248,120,120,.3);}
+  .btn-delete-sel:disabled{opacity:.3;cursor:not-allowed;}
+
+  .aw-table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border);}
+  .aw-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .aw-table thead tr{background:var(--surface2);border-bottom:1px solid var(--border);}
+  .aw-table th{padding:12px 14px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);white-space:nowrap;font-weight:500;}
+  .aw-table th.th-check{width:36px;text-align:center;}
+  .aw-table td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text);}
+  .aw-table tbody tr{background:var(--surface);transition:background .15s;}
+  .aw-table tbody tr:hover{background:var(--surface2);}
+  .aw-table tbody tr:last-child td{border-bottom:none;}
+  .aw-table tbody tr.row-selected{background:rgba(124,110,248,.08);}
+  .aw-table td.td-check{text-align:center;}
+
+  .aw-word{font-family:'Playfair Display',serif;font-size:1rem;color:var(--text);}
+  .aw-trans{color:var(--accent2);}
+  .aw-example{color:var(--text-dim);font-style:italic;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .aw-lang{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;border:1px solid rgba(124,110,248,.4);color:var(--accent);}
+  .aw-deck{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;border:1px solid var(--border);color:var(--text-muted);}
+  .aw-status{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;}
+  .aw-status.new{border:1px solid var(--border);color:var(--text-dim);}
+  .aw-status.due{border:1px solid rgba(248,196,110,.4);color:var(--accent2);}
+  .aw-status.mastered{border:1px solid rgba(110,248,196,.4);color:var(--accent3);}
+  .aw-status.learning{border:1px solid rgba(124,110,248,.4);color:var(--accent);}
+
+  .aw-row-actions{display:flex;gap:4px;align-items:center;}
+  .aw-tts{background:transparent;border:1px solid var(--border);border-radius:6px;padding:4px 7px;color:var(--text-muted);cursor:pointer;font-size:12px;transition:all .2s;}
+  .aw-tts:hover{border-color:var(--accent3);color:var(--accent3);}
+  .aw-del{background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 7px;color:var(--text-dim);cursor:pointer;font-size:12px;transition:all .2s;}
+  .aw-del:hover{border-color:var(--danger);color:var(--danger);background:rgba(248,120,120,.1);}
+
+  /* custom checkbox */
+  .aw-cb{appearance:none;-webkit-appearance:none;width:15px;height:15px;border:1px solid var(--border);border-radius:3px;background:var(--surface2);cursor:pointer;position:relative;transition:all .15s;vertical-align:middle;}
+  .aw-cb:checked{background:var(--accent);border-color:var(--accent);}
+  .aw-cb:checked::after{content:'✓';position:absolute;top:-1px;left:2px;font-size:10px;color:white;}
+  .aw-empty{text-align:center;padding:50px;color:var(--text-dim);font-size:13px;}
+
     .form-row{grid-template-columns:1fr;}.vocab-grid{grid-template-columns:1fr;}
     .dashboard-grid{grid-template-columns:1fr 1fr;}.dash-row{grid-template-columns:1fr;}
     .deck-grid{grid-template-columns:1fr 1fr;}.rating-buttons{flex-wrap:wrap;}
@@ -250,6 +294,7 @@
   <div class="tabs">
     <button class="tab active" onclick="switchTab('add',this)">＋ Tambah</button>
     <button class="tab" onclick="switchTab('list',this)">≡ Kamus</button>
+    <button class="tab" onclick="switchTab('allwords',this)">☰ Semua Kata</button>
     <button class="tab" onclick="switchTab('decks',this)">🗂 Deck</button>
     <button class="tab" onclick="switchTab('flashcard',this)">◈ Flashcard</button>
     <button class="tab" onclick="switchTab('dashboard',this)">📊 Statistik</button>
@@ -314,6 +359,38 @@
       <div class="section-title" id="list-title">Memuat...</div>
     </div>
     <div class="vocab-grid" id="vocab-grid"><div class="loading">⏳ Memuat vocabulary...</div></div>
+  </div>
+
+  <!-- ALL WORDS -->
+  <div class="panel" id="panel-allwords">
+    <div class="aw-toolbar">
+      <input type="text" id="aw-search" placeholder="🔍 Cari kata atau terjemahan..." oninput="debounceAW()">
+      <span class="aw-count" id="aw-count">— kata</span>
+      <div class="aw-actions">
+        <span class="selected-count" id="aw-sel-count" style="display:none"></span>
+        <button class="btn-delete-sel" id="aw-del-sel-btn" onclick="deleteSelected()" disabled>🗑 Hapus Terpilih</button>
+      </div>
+    </div>
+    <div class="aw-table-wrap">
+      <table class="aw-table">
+        <thead>
+          <tr>
+            <th class="th-check"><input type="checkbox" class="aw-cb" id="aw-check-all" onclick="toggleCheckAll(this)"></th>
+            <th>Kata</th>
+            <th>Terjemahan</th>
+            <th>Contoh</th>
+            <th>Bahasa</th>
+            <th>Deck</th>
+            <th>Status</th>
+            <th>Ulangan</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="aw-tbody">
+          <tr><td colspan="9" class="aw-empty">⏳ Memuat...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
   <!-- DECKS -->
@@ -383,8 +460,11 @@ async function api(method, path, body) {
   const opts = { method, headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` } };
   if (body) opts.body = JSON.stringify(body);
   const r = await fetch(API + path, opts);
-  const data = await r.json();
-  if (!r.ok) throw new Error(data.error || 'API Error');
+  const text = await r.text();
+  let data;
+  try { data = text ? JSON.parse(text) : {}; }
+  catch(e) { throw new Error('Server error (' + r.status + '): ' + text.slice(0,120)); }
+  if (!r.ok) throw new Error(data.error || 'Error ' + r.status);
   return data;
 }
 
@@ -505,6 +585,7 @@ function switchTab(name, btn) {
   btn.classList.add('active');
   document.getElementById('panel-'+name).classList.add('active');
   if (name==='list') loadVocab();
+  if (name==='allwords') loadAllWords();
   if (name==='flashcard') initFlashcard();
   if (name==='dashboard') loadDashboard();
   if (name==='decks') loadDecks();
@@ -608,7 +689,7 @@ async function loadVocab() {
         <div class="vocab-meta">
           <span class="tag lang">${lc(v.lang_from)} → ${lc(v.lang_to)}</span>
           ${v.deck_name?`<span class="tag" style="border-color:${v.deck_color}60;color:${v.deck_color}">${v.deck_name}</span>`:''}
-          ${(JSON.parse(v.tags||'[]')).slice(0,1).map(t=>`<span class="tag">${t}</span>`).join('')}
+          ${(Array.isArray(v.tags)?v.tags:(typeof v.tags==='string'?JSON.parse(v.tags||'[]'):[])).slice(0,1).map(t=>`<span class="tag">${t}</span>`).join('')}
           ${isMastered?'<span class="tag mastered">Mastered</span>':isDue?'<span class="tag due">Due</span>':''}
           <span class="srs-indicator">${v.repetitions>0?(isMastered?'⭐':isDue?'🔔':`⟳${daysLeft}d`):'🆕'}</span>
         </div>
@@ -710,7 +791,7 @@ function renderFlashcard() {
   const tts = !!window.speechSynthesis;
   const sw = (v.word||'').replace(/'/g,"\\'");
   const st = (v.translation||'').replace(/'/g,"\\'");
-  const tags = JSON.parse(v.tags||'[]');
+  const tags = Array.isArray(v.tags) ? v.tags : (typeof v.tags==='string' ? JSON.parse(v.tags||'[]') : []);
 
   el.innerHTML=`
   <div class="flashcard-area">
@@ -862,6 +943,139 @@ async function loadDashboard() {
       </div>`).join('')||'<div style="color:var(--text-dim);font-size:12px">Belum ada deck</div>';
 
   } catch(e) { console.error(e); }
+}
+
+// ═══════════════════════════════════════════════
+// ALL WORDS TABLE
+// ═══════════════════════════════════════════════
+let awDebounce = null;
+let awAllData  = [];
+
+function debounceAW() {
+  clearTimeout(awDebounce);
+  awDebounce = setTimeout(loadAllWords, 300);
+}
+
+async function loadAllWords() {
+  const tbody = document.getElementById('aw-tbody');
+  tbody.innerHTML = `<tr><td colspan="9" class="aw-empty">⏳ Memuat...</td></tr>`;
+  try {
+    const q = document.getElementById('aw-search').value.trim();
+    const params = new URLSearchParams();
+    if (q) params.set('q', q);
+    awAllData = await api('GET', `/api/vocab?${params}`);
+
+    document.getElementById('aw-count').textContent = `${awAllData.length} kata`;
+    document.getElementById('aw-check-all').checked = false;
+    updateSelCount();
+
+    if (!awAllData.length) {
+      tbody.innerHTML = `<tr><td colspan="9" class="aw-empty">📭 Tidak ada vocabulary ditemukan.</td></tr>`;
+      return;
+    }
+
+    const now = Date.now();
+    tbody.innerHTML = awAllData.map(v => {
+      const isDue     = v.next_review <= now;
+      const isMastered = (v.interval_days||0) >= 14;
+      const isNew     = v.repetitions === 0;
+      let statusClass, statusLabel;
+      if (isNew)           { statusClass='new';      statusLabel='🆕 Baru'; }
+      else if (isMastered) { statusClass='mastered';  statusLabel='⭐ Mastered'; }
+      else if (isDue)      { statusClass='due';       statusLabel='🔔 Due'; }
+      else                 { statusClass='learning';  statusLabel='📖 Belajar'; }
+
+      const tags = Array.isArray(v.tags) ? v.tags : (typeof v.tags==='string' ? JSON.parse(v.tags||'[]') : []);
+      const sw   = (v.word||'').replace(/'/g,"\\'");
+      return `
+      <tr id="aw-row-${v.id}">
+        <td class="td-check"><input type="checkbox" class="aw-cb aw-row-cb" data-id="${v.id}" onclick="onRowCheck()"></td>
+        <td><div class="aw-word">${v.word}</div>${tags.slice(0,2).map(t=>`<span style="font-size:9px;color:var(--text-dim)">#${t}</span>`).join(' ')}</td>
+        <td><div class="aw-trans">${v.translation}</div></td>
+        <td><div class="aw-example" title="${v.example||''}">${v.example||'—'}</div></td>
+        <td><span class="aw-lang">${lc(v.lang_from)} → ${lc(v.lang_to)}</span></td>
+        <td>${v.deck_name ? `<span class="aw-deck" style="border-color:${v.deck_color}60;color:${v.deck_color}">${v.deck_name}</span>` : '<span style="color:var(--text-dim);font-size:11px">—</span>'}</td>
+        <td><span class="aw-status ${statusClass}">${statusLabel}</span></td>
+        <td style="color:var(--text-muted);font-size:12px">${v.repetitions}×</td>
+        <td>
+          <div class="aw-row-actions">
+            <button class="aw-tts" title="Putar suara" onclick="speak('${sw}','${v.lang_from}',this)">🔊</button>
+            <button class="aw-del" title="Hapus" onclick="deleteOneAW(${v.id},'${v.word.replace(/'/g,"\\'")}')">🗑</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="9" class="aw-empty">⚠️ ${e.message}</td></tr>`;
+  }
+}
+
+function toggleCheckAll(el) {
+  document.querySelectorAll('.aw-row-cb').forEach(cb => {
+    cb.checked = el.checked;
+    const row = document.getElementById('aw-row-' + cb.dataset.id);
+    if (row) row.classList.toggle('row-selected', el.checked);
+  });
+  updateSelCount();
+}
+
+function onRowCheck() {
+  const all  = document.querySelectorAll('.aw-row-cb');
+  const checked = document.querySelectorAll('.aw-row-cb:checked');
+  document.getElementById('aw-check-all').checked = all.length > 0 && checked.length === all.length;
+  document.querySelectorAll('.aw-row-cb').forEach(cb => {
+    const row = document.getElementById('aw-row-' + cb.dataset.id);
+    if (row) row.classList.toggle('row-selected', cb.checked);
+  });
+  updateSelCount();
+}
+
+function updateSelCount() {
+  const checked = document.querySelectorAll('.aw-row-cb:checked');
+  const countEl = document.getElementById('aw-sel-count');
+  const delBtn  = document.getElementById('aw-del-sel-btn');
+  if (checked.length > 0) {
+    countEl.style.display = 'inline';
+    countEl.textContent   = `${checked.length} dipilih`;
+    delBtn.disabled = false;
+  } else {
+    countEl.style.display = 'none';
+    delBtn.disabled = true;
+  }
+}
+
+async function deleteOneAW(id, word) {
+  if (!confirm(`Hapus "${word}"?`)) return;
+  try {
+    await api('DELETE', `/api/vocab/${id}`);
+    document.getElementById('aw-row-' + id)?.remove();
+    awAllData = awAllData.filter(v => v.id !== id);
+    document.getElementById('aw-count').textContent = `${awAllData.length} kata`;
+    updateSelCount();
+    loadHeaderStats();
+    showToast(`"${word}" dihapus`);
+  } catch(e) { showToast(e.message); }
+}
+
+async function deleteSelected() {
+  const checked = [...document.querySelectorAll('.aw-row-cb:checked')];
+  if (!checked.length) return;
+  if (!confirm(`Hapus ${checked.length} kata yang dipilih?`)) return;
+
+  let deleted = 0;
+  for (const cb of checked) {
+    try {
+      await api('DELETE', `/api/vocab/${cb.dataset.id}`);
+      document.getElementById('aw-row-' + cb.dataset.id)?.remove();
+      deleted++;
+    } catch(e) {}
+  }
+  awAllData = awAllData.filter(v => !checked.find(cb => parseInt(cb.dataset.id) === v.id));
+  document.getElementById('aw-count').textContent = `${awAllData.length} kata`;
+  document.getElementById('aw-check-all').checked = false;
+  updateSelCount();
+  loadHeaderStats();
+  showToast(`✓ ${deleted} kata berhasil dihapus`);
 }
 
 // ═══════════════════════════════════════════════

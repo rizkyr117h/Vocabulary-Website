@@ -6,7 +6,8 @@ services:
     container_name: lexicon_app
     restart: unless-stopped
     ports:
-      - "4501:3000"
+      # Bind ke localhost saja — akses publik lewat Nginx
+      - "127.0.0.1:4501:3000"
     volumes:
       # Persist SQLite database outside the container
       - lexicon_data:/app/data
